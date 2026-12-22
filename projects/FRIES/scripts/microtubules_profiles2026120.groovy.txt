@@ -1,0 +1,109 @@
+import ij.IJ
+import ij.gui.Line
+import ij.gui.Plot
+import ij.gui.Roi
+
+// ------------------------------------
+// PARAMETERS
+// ------------------------------------
+
+def PERPENDICULAR_LENGTH = 60
+
+// ------------------------------------
+// 1. GET SELECTED LINE ROI
+// ------------------------------------
+
+def imp = IJ.getImage()
+
+def roi = imp.getRoi()
+
+if (roi == null || !(roi instanceof Line)) {
+    IJ.error("Please select a Line ROI first!")
+    return
+}
+
+// ------------------------------------
+// 2. GET ORIGINAL LINE COORDINATES
+// ------------------------------------
+
+double x1 = roi.x1
+double y1 = roi.y1
+double x2 = roi.x2
+double y2 = roi.y2
+
+println "Original line:"
+println "Start: (${x1}, ${y1})"
+println "End:   (${x2}, ${y2})"
+
+// ------------------------------------
+// 3. CALCULATE MIDPOINT
+// ------------------------------------
+
+double midX = (x1 + x2) / 2
+double midY = (y1 + y2) / 2
+
+// ------------------------------------
+// 4. CALCULATE PERPENDICULAR DIRECTION
+// ------------------------------------
+
+double dx = x2 - x1
+double dy = y2 - y1
+
+double length = Math.sqrt(dx*dx + dy*dy)
+
+if (length == 0) {
+    IJ.error("The selected line has zero length!")
+    return
+}
+
+// Unit vector perpendicular to original line
+double perpX = -dy / length
+double perpY = dx / length
+
+// ------------------------------------
+// 5. CREATE PERPENDICULAR LINE
+// ------------------------------------
+
+double halfLength = PERPENDICULAR_LENGTH / 2
+
+double px1 = midX - perpX * halfLength
+double py1 = midY - perpY * halfLength
+
+double px2 = midX + perpX * halfLength
+double py2 = midY + perpY * halfLength
+
+def perpendicularLine = new Line(
+    px1, py1,
+    px2, py2
+)
+
+// ------------------------------------
+// 6. SET ROI AND CALCULATE PROFILE
+// ------------------------------------
+
+imp.setRoi(perpendicularLine)
+
+def profile = perpendicularLine.getPixels()
+
+// ------------------------------------
+// 7. DISPLAY PROFILE
+// ------------------------------------
+
+def plot = new Plot(
+    "Perpendicular Profile",
+    "Distance (pixels)",
+    "Intensity"
+)
+
+plot.add("line", profile)
+plot.show()
+
+// ------------------------------------
+// DEBUG INFORMATION
+// ------------------------------------
+
+println "Perpendicular line:"
+println "Start: (${px1}, ${py1})"
+println "End:   (${px2}, ${py2})"
+
+println "Profile length: ${profile.length}"
