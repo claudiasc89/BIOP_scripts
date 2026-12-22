@@ -34,6 +34,35 @@ Use this workflow to calculate FWHM resolution from images of microtubules.
 
 The workflow consists of a Fiji Groovy script for extracting intensity profiles and a Python script for Gaussian fitting and plotting.
 
+```mermaid
+flowchart TD
+    A[("Input<br/>Single Z-stack images")] --> B{{"Fiji (ImageJ)"}}
+
+    subgraph FIJI["Step 1 — Fiji / Groovy"]
+        B --> C["Macros &gt; Startup Macros<br/>load <code>microtubules_profiles20261220.groovy</code>"]
+        C --> D["Set parameters:<br/>• line width<br/>• output directory<br/>• filename suffix"]
+        D --> E["Draw line ROIs along microtubules<br/>→ add to ROI Manager"]
+        E --> F["Run script"]
+    end
+
+    F --> G[/"Output: .csv files<br/>intensity profiles ⟂ to each line ROI"/]
+
+    subgraph PY["Step 2 — Python"]
+        G --> H["Open <code>py09_gaussian_fit_and_plotting.py</code>"]
+        H --> I["Set parameters:<br/>• .csv folder<br/>• FWHM factor<br/>• pixel size (px → nm)<br/>• suffixes to compare"]
+        I --> J["Gaussian fit → FWHM"]
+    end
+
+    J --> K[/"Output: <code>Plots/</code> folder"/]
+    K --> L["Individual XY graph per ROI"]
+    K --> M["Combined plot + histogram<br/>of FWHM distribution"]
+
+    classDef io fill:#eef7ff,stroke:#3b82f6,color:#0b3b66;
+    classDef out fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+    class A io;
+    class G,K,L,M out;
+```
+
 #### Fiji script
 
 In Fiji, open **Macros > Startup Macros**, load `microtubules_profiles20261220.groovy`, and click **Run**.
