@@ -1,8 +1,8 @@
 # BIOP_scripts
 Repository to store the Py scripts and Image Analysis workflows developed at BIOP [oct26-mar27].
 
-## Workdflows
-1. 
+## Project workflows
+1. FRIES: FRC & FWHM Resolution Imaging Estimation Suite 
 
 
 ## List of independent scripts with brief explanation:
